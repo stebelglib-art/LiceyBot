@@ -236,10 +236,26 @@ def main():
 
     app.add_handler(conversation)
     app.add_error_handler(error_handler)
+    import os
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class HealthCheckHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"Bot is running!")
+
+    def run_dummy_server():
+        port = int(os.environ.get("PORT", 8080))
+        server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
+        server.serve_forever()
+
+    threading.Thread(target=run_dummy_server, daemon=True).start()
 
     print("Бот запущено. Для зупинки натисни Ctrl+C.")
     app.run_polling()
 
 
-if __name__ == "__main__":
+if _name_ == "_main_":
     main()
